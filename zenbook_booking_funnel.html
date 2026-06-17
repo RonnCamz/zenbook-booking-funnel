@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZenBook — Wellness & Dental Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:       #0D4F5C;
+      --teal-light: #1a6b7c;
+      --teal-xlight:#e8f4f7;
+      --ivory:      #F8F4EF;
+      --sand:       #D4B896;
+      --sand-light: #f5ede0;
+      --sage:       #7BA688;
+      --sage-dark:  #5c8a6a;
+      --white:      #ffffff;
+      --text-dark:  #1a1a1a;
+      --text-mid:   #4a5568;
+      --text-light: #8a9ab0;
+      --border:     #e8e0d6;
+      --error:      #e05252;
+      --radius:     16px;
+      --shadow:     0 8px 32px rgba(13,79,92,0.10);
+      --shadow-lg:  0 20px 60px rgba(13,79,92,0.16);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--ivory);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════
+       PROMO BANNER
+    ══════════════════════════════ */
+    .promo-banner {
+      background: linear-gradient(90deg, var(--teal) 0%, #1a7c6e 100%);
+      color: #fff;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .promo-text { font-weight: 500; letter-spacing: 0.02em; }
+    .promo-text strong { color: var(--sand); }
+    .promo-timer {
+      display: flex; gap: 6px; align-items: center;
+    }
+    .timer-block {
+      background: rgba(255,255,255,0.15);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 32px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-sep { font-weight: 700; opacity: 0.6; }
+    .promo-close {
+      position: absolute; right: 14px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.6); cursor: pointer;
+      font-size: 1rem; line-height: 1;
+    }
+    .promo-close:hover { color: #fff; }
+
+    /* ══════════════════════════════
+       NAVBAR
+    ══════════════════════════════ */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 90;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--teal); letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--sage); }
+    .nav-center { display: flex; gap: 28px; }
+    .nav-link {
+      font-size: 0.82rem; font-weight: 500;
+      color: var(--text-mid); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--teal); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-phone {
+      font-size: 0.78rem; color: var(--text-light);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .nav-cta {
+      background: var(--teal); color: #fff;
+      border: none; border-radius: 8px;
+      padding: 9px 18px; font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--teal-light); }
+    .hamburger {
+      display: none; flex-direction: column;
+      gap: 5px; cursor: pointer;
+      background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--teal); border-radius: 2px;
+      transition: all 0.3s;
+    }
+    @media (max-width: 700px) {
+      nav { padding: 14px 20px; }
+      .nav-center, .nav-right { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* ══════════════════════════════
+       LIVE BOOKING COUNTER
+    ══════════════════════════════ */
+    .live-bar {
+      background: var(--sand-light);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex; align-items: center;
+      justify-content: center; gap: 20px;
+      flex-wrap: wrap;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #5cb85c;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.3; }
+    }
+    .live-text {
+      font-size: 0.78rem; color: var(--text-mid); font-weight: 500;
+    }
+    .live-text strong { color: var(--teal); }
+    .live-divider {
+      width: 1px; height: 14px;
+      background: var(--border);
+    }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero {
+      text-align: center;
+      padding: 64px 24px 50px;
+      background: linear-gradient(160deg, var(--teal) 0%, #1a6b7c 55%, #2a8a7c 100%);
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-bg-circle.c1 { width:380px;height:380px;top:-120px;right:-100px;background:rgba(123,166,136,0.12); }
+    .hero-bg-circle.c2 { width:220px;height:220px;bottom:-60px;left:-60px;background:rgba(212,184,150,0.10); }
+    .hero-bg-circle.c3 { width:140px;height:140px;top:40px;left:10%;background:rgba(255,255,255,0.04); }
+    .hero-eyebrow {
+      font-size: 0.7rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--sand);
+      margin-bottom: 14px; font-weight: 600;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5.5vw, 3.4rem);
+      font-weight: 700; line-height: 1.12;
+      margin-bottom: 18px;
+    }
+    .hero h1 em { font-style: italic; color: var(--sand); }
+    .hero-sub {
+      font-size: 0.98rem;
+      color: rgba(255,255,255,0.75);
+      max-width: 460px; margin: 0 auto 28px;
+      line-height: 1.75;
+    }
+    .hero-pills {
+      display: flex; gap: 10px;
+      justify-content: center; flex-wrap: wrap;
+      margin-bottom: 0;
+    }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.88);
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 0.75rem; font-weight: 500;
+    }
+
+    /* ══════════════════════════════
+       PROGRESS STEPPER
+    ══════════════════════════════ */
+    .progress-wrap {
+      background: var(--white);
+      padding: 24px 24px 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 61px; z-index: 80;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .progress-bar {
+      display: flex; align-items: flex-start;
+      justify-content: center;
+      max-width: 680px; margin: 0 auto;
+      position: relative;
+    }
+    .progress-bar::before {
+      content: '';
+      position: absolute;
+      top: 17px;
+      left: calc(10% + 18px);
+      right: calc(10% + 18px);
+      height: 2px;
+      background: var(--border); z-index: 0;
+    }
+    .progress-fill {
+      position: absolute;
+      top: 17px;
+      left: calc(10% + 18px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--sage), var(--teal));
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .p-step {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 8px;
+      position: relative; z-index: 2; cursor: pointer;
+    }
+    .p-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--border); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700; color: var(--text-light);
+      transition: all 0.35s ease;
+    }
+    .p-step.active .p-dot {
+      background: var(--teal); border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 0 0 5px rgba(13,79,92,0.15);
+      animation: stepPulse 2s infinite;
+    }
+    .p-step.done .p-dot {
+      background: var(--sage); border-color: var(--sage); color: #fff;
+    }
+    @keyframes stepPulse {
+      0%,100% { box-shadow: 0 0 0 5px rgba(13,79,92,0.15); }
+      50%      { box-shadow: 0 0 0 10px rgba(13,79,92,0.05); }
+    }
+    .p-label {
+      font-size: 0.65rem; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--text-light);
+      text-align: center; padding-bottom: 14px; font-weight: 600;
+    }
+    .p-step.active .p-label { color: var(--teal); }
+    .p-step.done  .p-label  { color: var(--sage); }
+
+    /* ══════════════════════════════
+       MAIN FUNNEL
+    ══════════════════════════════ */
+    .funnel {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px 80px;
+    }
+
+    /* Slide-in animation */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInBack {
+      from { opacity: 0; transform: translateX(-40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 44px;
+    }
+    .card.anim-in      { animation: slideIn 0.38s ease forwards; }
+    .card.anim-in-back { animation: slideInBack 0.38s ease forwards; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem; font-weight: 700;
+      color: var(--teal); margin-bottom: 6px;
+    }
+    .card-sub {
+      font-size: 0.87rem; color: var(--text-mid);
+      margin-bottom: 32px; line-height: 1.6;
+    }
+    .step-content { display: none; }
+    .step-content.active { display: block; }
+
+    /* ── STEP 1: SERVICES ── */
+    .category-tabs {
+      display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .cat-tab {
+      padding: 7px 16px; border-radius: 100px;
+      border: 1.5px solid var(--border);
+      font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      color: var(--text-mid); background: var(--ivory);
+    }
+    .cat-tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    .service-card {
+      border: 2px solid var(--border);
+      border-radius: 12px; padding: 22px 18px;
+      cursor: pointer; transition: all 0.25s ease;
+      position: relative; background: var(--ivory);
+    }
+    .service-card:hover {
+      border-color: var(--teal);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .service-card.selected {
+      border-color: var(--teal);
+      background: var(--teal-xlight);
+    }
+    .check-badge {
+      display: none;
+      position: absolute; top: 10px; right: 10px;
+      width: 22px; height: 22px;
+      background: var(--teal); color: #fff;
+      border-radius: 50%; font-size: 0.68rem;
+      align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .service-card.selected .check-badge { display: flex; }
+    .service-badge {
+      display: inline-block;
+      font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 100px;
+      margin-bottom: 10px;
+    }
+    .badge-popular { background: rgba(212,184,150,0.3); color: #8c6a3a; }
+    .badge-new     { background: rgba(123,166,136,0.25); color: #3d6b4a; }
+    .service-icon  { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .service-name  { font-weight: 700; font-size: 0.88rem; color: var(--text-dark); margin-bottom: 4px; }
+    .service-desc  { font-size: 0.74rem; color: var(--text-light); line-height: 1.5; margin-bottom: 10px; }
+    .service-meta  { display: flex; justify-content: space-between; align-items: center; }
+    .service-dur   { font-size: 0.74rem; color: var(--text-light); }
+    .service-price { font-size: 0.92rem; font-weight: 700; color: var(--teal); }
+
+    /* ── STEP 2: THERAPIST ── */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .staff-card {
+      border: 2px solid var(--border);
+      border-radius: 14px; padding: 24px 16px;
+      text-align: center; cursor: pointer;
+      transition: all 0.25s ease;
+      background: var(--ivory); position: relative;
+    }
+    .staff-card:hover { border-color: var(--teal); transform: translateY(-3px); box-shadow: var(--shadow); }
+    .staff-card.selected { border-color: var(--teal); background: var(--teal-xlight); }
+    .staff-card.selected .check-badge { display: flex; }
+    .staff-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 700;
+      border: 3px solid var(--border);
+      transition: border-color 0.25s;
+    }
+    .staff-card.selected .staff-avatar { border-color: var(--teal); }
+    .staff-name { font-weight: 700; font-size: 0.88rem; color: var(--text-dark); margin-bottom: 3px; }
+    .staff-role { font-size: 0.72rem; color: var(--sage); font-weight: 600; margin-bottom: 6px; }
+    .staff-rating {
+      font-size: 0.72rem; color: var(--sand);
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+    .staff-rating span { color: var(--text-light); }
+    .staff-any {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; gap: 14px;
+      border: 2px dashed var(--border);
+      border-radius: 14px; padding: 16px 20px;
+      cursor: pointer; transition: all 0.25s;
+      background: none;
+    }
+    .staff-any:hover { border-color: var(--teal); }
+    .staff-any.selected { border-color: var(--teal); background: var(--teal-xlight); }
+    .staff-any-icon { font-size: 1.6rem; }
+    .staff-any-text strong { display: block; font-size: 0.88rem; color: var(--text-dark); margin-bottom: 2px; }
+    .staff-any-text span { font-size: 0.78rem; color: var(--text-light); }
+
+    /* ── STEP 3: DATE & TIME ── */
+    .datetime-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 36px;
+    }
+    @media (max-width: 560px) { .datetime-wrap { grid-template-columns: 1fr; } }
+
+    .section-label {
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--text-light); margin-bottom: 14px;
+    }
+    .cal-header {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .cal-month { font-family: 'Playfair Display', serif; font-weight: 600; color: var(--teal); font-size: 1rem; }
+    .cal-nav {
+      background: none; border: 1.5px solid var(--border);
+      width: 30px; height: 30px; border-radius: 7px;
+      cursor: pointer; font-size: 0.85rem; color: var(--teal);
+      transition: all 0.2s;
+    }
+    .cal-nav:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 3px; text-align: center;
+    }
+    .cdn { font-size: 0.64rem; text-transform: uppercase; color: var(--text-light); padding: 4px 0; font-weight: 700; }
+    .cd {
+      font-size: 0.8rem; padding: 7px 2px;
+      border-radius: 8px; cursor: pointer;
+      color: var(--text-dark); transition: all 0.2s;
+    }
+    .cd:hover:not(.cd-e):not(.cd-p) { background: rgba(13,79,92,0.08); }
+    .cd-sel { background: var(--teal) !important; color: #fff !important; font-weight: 700; }
+    .cd-today { border: 2px solid var(--sand); font-weight: 700; }
+    .cd-p { color: #d0cac4; cursor: not-allowed; font-size: 0.75rem; }
+    .cd-e { cursor: default; }
+
+    .time-list { display: flex; flex-direction: column; gap: 8px; }
+    .time-slot {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px; font-size: 0.83rem;
+      cursor: pointer; display: flex;
+      align-items: center; justify-content: space-between;
+      transition: all 0.2s; color: var(--text-dark);
+      background: var(--ivory);
+    }
+    .time-slot:hover:not(.ts-na) { border-color: var(--teal); background: var(--teal-xlight); }
+    .time-slot.ts-sel { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+    .time-slot.ts-na  { color: var(--border); cursor: not-allowed; }
+    .ts-avail { font-size: 0.68rem; color: var(--sage); font-weight: 600; }
+    .time-slot.ts-sel .ts-avail { color: rgba(255,255,255,0.7); }
+    .time-slot.ts-na  .ts-avail { color: var(--border); }
+
+    /* ── STEP 4: DETAILS ── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block; font-size: 0.81rem; font-weight: 600;
+      color: var(--text-dark); margin-bottom: 6px;
+    }
+    .form-group label .req { color: var(--error); margin-left: 2px; }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem; color: var(--text-dark);
+      background: var(--ivory); transition: all 0.2s; outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px rgba(13,79,92,0.08); }
+    .form-group input.err,
+    .form-group select.err { border-color: var(--error); }
+    .err-msg { font-size: 0.73rem; color: var(--error); margin-top: 4px; display: none; }
+    .err-msg.show { display: block; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+    .consent-row {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 14px 16px; background: var(--teal-xlight);
+      border-radius: 10px; border: 1px solid rgba(13,79,92,0.15);
+    }
+    .consent-row input[type="checkbox"] {
+      width: auto; margin-top: 2px; accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+    .consent-row label {
+      font-size: 0.78rem; color: var(--text-mid);
+      line-height: 1.5; margin-bottom: 0;
+      font-weight: 400;
+    }
+    .consent-row label a { color: var(--teal); }
+
+    /* ── STEP 5: REVIEW ── */
+    .review-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 24px;
+    }
+    @media (max-width: 500px) { .review-grid { grid-template-columns: 1fr; } }
+    .review-box {
+      background: var(--ivory); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .rv-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-light); font-weight: 700; margin-bottom: 4px; }
+    .rv-value { font-size: 0.92rem; font-weight: 600; color: var(--text-dark); }
+    .rv-value.accent { color: var(--teal); }
+
+    .price-total {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%);
+      border-radius: 12px; padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      color: #fff; margin-bottom: 28px;
+    }
+    .pt-label { font-size: 0.82rem; opacity: 0.8; }
+    .pt-amount { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; }
+
+    /* ── SUCCESS ── */
+    .success-wrap { text-align: center; }
+    .success-anim {
+      width: 90px; height: 90px;
+      background: rgba(123,166,136,0.15);
+      border-radius: 50%;
+      margin: 0 auto 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; color: var(--teal); margin-bottom: 8px;
+    }
+    .success-sub { font-size: 0.9rem; color: var(--text-mid); margin-bottom: 32px; line-height: 1.7; }
+    .ref-badge {
+      display: inline-block;
+      background: var(--teal-xlight);
+      border: 1px solid rgba(13,79,92,0.2);
+      color: var(--teal); font-weight: 700;
+      padding: 8px 20px; border-radius: 100px;
+      font-size: 0.88rem; letter-spacing: 0.08em;
+      margin-bottom: 32px;
+    }
+    .success-actions {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+
+    /* ══════════════════════════════
+       BUTTONS
+    ══════════════════════════════ */
+    .btn-wrap {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-top: 36px; gap: 12px;
+    }
+    .btn {
+      padding: 14px 28px; border-radius: 10px;
+      font-family: 'Inter', sans-serif; font-size: 0.88rem;
+      font-weight: 600; cursor: pointer;
+      transition: all 0.25s ease; border: none;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary {
+      background: var(--teal); color: #fff;
+      box-shadow: 0 4px 16px rgba(13,79,92,0.25);
+      flex: 1; max-width: 240px; margin-left: auto;
+    }
+    .btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,79,92,0.3); }
+    .btn-back {
+      background: none; color: var(--text-light);
+      border: 1.5px solid var(--border); padding: 13px 20px;
+    }
+    .btn-back:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-confirm {
+      background: var(--sage); color: #fff; width: 100%;
+      max-width: 100%; margin-left: 0;
+      box-shadow: 0 4px 16px rgba(123,166,136,0.35);
+    }
+    .btn-confirm:hover { background: var(--sage-dark); transform: translateY(-2px); }
+    .btn-outline {
+      background: none; border: 1.5px solid var(--teal);
+      color: var(--teal);
+    }
+    .btn-outline:hover { background: var(--teal); color: #fff; }
+    .btn-ghost {
+      background: none; border: 1.5px solid var(--border);
+      color: var(--text-mid);
+    }
+    .btn-ghost:hover { border-color: var(--text-mid); }
+
+    /* ══════════════════════════════
+       FAQ
+    ══════════════════════════════ */
+    .faq-section {
+      max-width: 760px; margin: 0 auto 0;
+      padding: 0 20px 60px;
+    }
+    .faq-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--teal);
+      text-align: center; margin-bottom: 24px;
+    }
+    .faq-item {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 10px;
+      overflow: hidden; transition: box-shadow 0.2s;
+    }
+    .faq-item:hover { box-shadow: var(--shadow); }
+    .faq-q {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 16px 20px;
+      cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      color: var(--text-dark); user-select: none;
+      gap: 12px;
+    }
+    .faq-icon {
+      width: 24px; height: 24px; flex-shrink: 0;
+      background: var(--ivory); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--teal);
+      transition: transform 0.3s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.3s;
+      padding: 0 20px;
+      font-size: 0.83rem; color: var(--text-mid); line-height: 1.7;
+    }
+    .faq-item.open .faq-a { max-height: 200px; padding: 0 20px 16px; }
+
+    /* ══════════════════════════════
+       TRUST BAR
+    ══════════════════════════════ */
+    .trust-bar {
+      display: flex; justify-content: center;
+      gap: 32px; padding: 20px 24px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.77rem; color: var(--text-mid); font-weight: 500;
+    }
+    .trust-item .ti { font-size: 1.1rem; }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    footer {
+      background: var(--teal);
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.78rem;
+      line-height: 1.8;
+    }
+    footer strong { color: #fff; }
+
+    /* ══════════════════════════════
+       PORTFOLIO BADGE
+    ══════════════════════════════ */
+    .portfolio-badge {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--teal);
+      color: #fff; border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.73rem; font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 200; line-height: 1.55;
+      border: 1.5px solid rgba(255,255,255,0.12);
+    }
+    .portfolio-badge strong { display: block; font-size: 0.82rem; margin-bottom: 1px; }
+    .portfolio-badge .pb-sub { opacity: 0.75; font-weight: 400; }
+
+    /* ══════════════════════════════
+       NOTIFICATION TOAST
+    ══════════════════════════════ */
+    .toast {
+      position: fixed; top: 80px; left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--text-dark); color: #fff;
+      padding: 11px 22px; border-radius: 100px;
+      font-size: 0.82rem; font-weight: 500;
+      z-index: 300; opacity: 0;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ══════════════════════════════
+       MOBILE
+    ══════════════════════════════ */
+    @media (max-width: 600px) {
+      .card { padding: 28px 20px; }
+      .service-grid { grid-template-columns: 1fr 1fr; }
+      .staff-grid   { grid-template-columns: 1fr 1fr; }
+      .review-grid  { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PROMO BANNER -->
+<div class="promo-banner" id="promo-banner" style="position:relative;">
+  <div class="promo-text">🎉 <strong>New Patient Special:</strong> Get 20% off your first dental cleaning — offer ends in</div>
+  <div class="promo-timer">
+    <div class="timer-block" id="t-h">02</div>
+    <span class="timer-sep">:</span>
+    <div class="timer-block" id="t-m">59</div>
+    <span class="timer-sep">:</span>
+    <div class="timer-block" id="t-s">00</div>
+  </div>
+  <button class="promo-close" onclick="document.getElementById('promo-banner').style.display='none'">✕</button>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">Zen<span>Book</span></div>
+  <div class="nav-center">
+    <a href="#" class="nav-link">Services</a>
+    <a href="#" class="nav-link">Our Team</a>
+    <a href="#" class="nav-link">Locations</a>
+    <a href="#" class="nav-link">About Us</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-phone">📞 +63 2 8888 1234</div>
+    <button class="nav-cta" onclick="scrollToFunnel()">Book Now</button>
+  </div>
+  <button class="hamburger" onclick="showToast('Mobile menu coming soon!')">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- LIVE BAR -->
+<div class="live-bar">
+  <div class="live-dot"></div>
+  <div class="live-text"><strong id="live-count">7</strong> people are booking right now</div>
+  <div class="live-divider"></div>
+  <div class="live-text">⭐ <strong>4.9 / 5</strong> average rating from 1,240+ patients</div>
+  <div class="live-divider"></div>
+  <div class="live-text">🗓 <strong id="slots-left">12</strong> slots available this week</div>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="top">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+  <div class="hero-bg-circle c3"></div>
+  <p class="hero-eyebrow">Quezon City's Trusted Wellness Clinic</p>
+  <h1>Care that fits<br><em>your schedule.</em></h1>
+  <p class="hero-sub">Book a dental check-up, relaxing massage, or facial treatment in under 2 minutes — no phone calls needed.</p>
+  <div class="hero-pills">
+    <span class="pill">🦷 Dental Care</span>
+    <span class="pill">💆 Massage Therapy</span>
+    <span class="pill">🌿 Skin & Facial</span>
+    <span class="pill">📋 Consultations</span>
+  </div>
+</div>
+
+<!-- PROGRESS STEPPER -->
+<div class="progress-wrap" id="funnel-top">
+  <div class="progress-bar">
+    <div class="progress-fill" id="prog-fill"></div>
+    <div class="p-step active" id="ps1"><div class="p-dot">1</div><div class="p-label">Service</div></div>
+    <div class="p-step" id="ps2"><div class="p-dot">2</div><div class="p-label">Therapist</div></div>
+    <div class="p-step" id="ps3"><div class="p-dot">3</div><div class="p-label">Date & Time</div></div>
+    <div class="p-step" id="ps4"><div class="p-dot">4</div><div class="p-label">Your Info</div></div>
+    <div class="p-step" id="ps5"><div class="p-dot">5</div><div class="p-label">Confirm</div></div>
+  </div>
+</div>
+
+<!-- ═══════════ FUNNEL CARDS ═══════════ -->
+<div class="funnel">
+
+  <!-- STEP 1: SERVICE SELECTION -->
+  <div class="card step-content active" id="s1">
+    <div class="card-title">What brings you in today?</div>
+    <div class="card-sub">Select the service you'd like to book. All services include a free pre-appointment consultation.</div>
+
+    <div class="category-tabs">
+      <button class="cat-tab active" onclick="filterCat(this,'all')">All Services</button>
+      <button class="cat-tab" onclick="filterCat(this,'dental')">🦷 Dental</button>
+      <button class="cat-tab" onclick="filterCat(this,'massage')">💆 Massage</button>
+      <button class="cat-tab" onclick="filterCat(this,'facial')">🌿 Facial</button>
+    </div>
+
+    <div class="service-grid">
+      <div class="service-card" data-cat="dental" onclick="selectService(this,'Dental Cleaning','₱1,200','60 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-badge badge-popular">Most Popular</span>
+        <span class="service-icon">🦷</span>
+        <div class="service-name">Dental Cleaning</div>
+        <div class="service-desc">Professional scaling and polishing for a healthier smile.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 60 min</span>
+          <span class="service-price">₱1,200</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="dental" onclick="selectService(this,'Teeth Whitening','₱2,500','90 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-badge badge-new">New</span>
+        <span class="service-icon">✨</span>
+        <div class="service-name">Teeth Whitening</div>
+        <div class="service-desc">Advanced LED whitening for visibly brighter teeth in one session.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 90 min</span>
+          <span class="service-price">₱2,500</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="dental" onclick="selectService(this,'Dental Consultation','Free','30 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-icon">📋</span>
+        <div class="service-name">Dental Consultation</div>
+        <div class="service-desc">Comprehensive oral exam with X-ray review and treatment plan.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 30 min</span>
+          <span class="service-price">Free</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="massage" onclick="selectService(this,'Swedish Massage','₱800','60 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-badge badge-popular">Best Seller</span>
+        <span class="service-icon">💆</span>
+        <div class="service-name">Swedish Massage</div>
+        <div class="service-desc">Full-body relaxation using long, gliding strokes and gentle pressure.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 60 min</span>
+          <span class="service-price">₱800</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="massage" onclick="selectService(this,'Deep Tissue Massage','₱1,100','90 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-icon">🙌</span>
+        <div class="service-name">Deep Tissue Massage</div>
+        <div class="service-desc">Targets chronic tension and muscle knots with firm, slow strokes.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 90 min</span>
+          <span class="service-price">₱1,100</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="massage" onclick="selectService(this,'Hot Stone Massage','₱1,400','75 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-badge badge-new">New</span>
+        <span class="service-icon">🪨</span>
+        <div class="service-name">Hot Stone Massage</div>
+        <div class="service-desc">Heated volcanic stones melt away tension and improve circulation.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 75 min</span>
+          <span class="service-price">₱1,400</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="facial" onclick="selectService(this,'Signature Facial','₱950','45 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-badge badge-popular">Popular</span>
+        <span class="service-icon">🌿</span>
+        <div class="service-name">Signature Facial</div>
+        <div class="service-desc">Deep cleansing, exfoliation, and hydration for a radiant glow.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 45 min</span>
+          <span class="service-price">₱950</span>
+        </div>
+      </div>
+      <div class="service-card" data-cat="facial" onclick="selectService(this,'Anti-Aging Facial','₱1,600','60 min')">
+        <div class="check-badge">✓</div>
+        <span class="service-icon">💫</span>
+        <div class="service-name">Anti-Aging Facial</div>
+        <div class="service-desc">Targets fine lines with peptide-rich serums and collagen boosters.</div>
+        <div class="service-meta">
+          <span class="service-dur">⏱ 60 min</span>
+          <span class="service-price">₱1,600</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <div style="font-size:0.78rem;color:var(--text-light);">Select a service to continue</div>
+      <button class="btn btn-primary" onclick="goStep(2, false)">Next: Choose Therapist →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: THERAPIST / DOCTOR SELECTION -->
+  <div class="card step-content" id="s2">
+    <div class="card-title">Who would you like to see?</div>
+    <div class="card-sub">All our specialists are certified and highly rated. Feel free to choose anyone or let us assign the best available.</div>
+
+    <div class="staff-grid">
+      <div class="staff-any selected" id="staff-any" onclick="selectStaff(null,'Any Available Specialist')">
+        <div class="check-badge" style="position:relative;top:auto;right:auto;display:flex;">✓</div>
+        <div class="staff-any-icon">🔄</div>
+        <div class="staff-any-text">
+          <strong>No Preference</strong>
+          <span>Assign me the next available specialist</span>
+        </div>
+      </div>
+      <div class="staff-card" onclick="selectStaff(this,'Dr. Ana Reyes')">
+        <div class="check-badge">✓</div>
+        <div class="staff-avatar" style="background:#e8f4f7;">👩‍⚕️</div>
+        <div class="staff-name">Dr. Ana Reyes</div>
+        <div class="staff-role">Dental Specialist</div>
+        <div class="staff-rating">⭐⭐⭐⭐⭐ <span>(128 reviews)</span></div>
+      </div>
+      <div class="staff-card" onclick="selectStaff(this,'Dr. Marco Cruz')">
+        <div class="check-badge">✓</div>
+        <div class="staff-avatar" style="background:#f0f7e8;">👨‍⚕️</div>
+        <div class="staff-name">Dr. Marco Cruz</div>
+        <div class="staff-role">Dental Specialist</div>
+        <div class="staff-rating">⭐⭐⭐⭐⭐ <span>(97 reviews)</span></div>
+      </div>
+      <div class="staff-card" onclick="selectStaff(this,'Liza Santos')">
+        <div class="check-badge">✓</div>
+        <div class="staff-avatar" style="background:#fdf2e8;">🧘‍♀️</div>
+        <div class="staff-name">Liza Santos</div>
+        <div class="staff-role">Massage Therapist</div>
+        <div class="staff-rating">⭐⭐⭐⭐⭐ <span>(204 reviews)</span></div>
+      </div>
+      <div class="staff-card" onclick="selectStaff(this,'Miguel Torres')">
+        <div class="check-badge">✓</div>
+        <div class="staff-avatar" style="background:#f0e8f7;">🧖‍♂️</div>
+        <div class="staff-name">Miguel Torres</div>
+        <div class="staff-role">Massage Therapist</div>
+        <div class="staff-rating">⭐⭐⭐⭐⭐ <span>(176 reviews)</span></div>
+      </div>
+      <div class="staff-card" onclick="selectStaff(this,'Carla Bautista')">
+        <div class="check-badge">✓</div>
+        <div class="staff-avatar" style="background:#e8f7f0;">💆‍♀️</div>
+        <div class="staff-name">Carla Bautista</div>
+        <div class="staff-role">Esthetician</div>
+        <div class="staff-rating">⭐⭐⭐⭐⭐ <span>(89 reviews)</span></div>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="goStep(1,true)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3,false)">Next: Pick a Date →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: DATE & TIME -->
+  <div class="card step-content" id="s3">
+    <div class="card-title">When would you like to visit?</div>
+    <div class="card-sub">Choose your preferred date and time slot below.</div>
+
+    <div class="datetime-wrap">
+      <!-- Mini Calendar -->
+      <div>
+        <div class="section-label">Select Date</div>
+        <div class="cal-header">
+          <button class="cal-nav">‹</button>
+          <div class="cal-month">June 2026</div>
+          <button class="cal-nav">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid">
+          <div class="cdn">Su</div><div class="cdn">Mo</div><div class="cdn">Tu</div>
+          <div class="cdn">We</div><div class="cdn">Th</div><div class="cdn">Fr</div><div class="cdn">Sa</div>
+          <!-- blanks -->
+          <div class="cd cd-e"></div>
+          <!-- past days 1-15 -->
+          <div class="cd cd-p">2</div><div class="cd cd-p">3</div><div class="cd cd-p">4</div>
+          <div class="cd cd-p">5</div><div class="cd cd-p">6</div><div class="cd cd-p">7</div>
+          <div class="cd cd-p">8</div><div class="cd cd-p">9</div><div class="cd cd-p">10</div>
+          <div class="cd cd-p">11</div><div class="cd cd-p">12</div><div class="cd cd-p">13</div>
+          <div class="cd cd-p">14</div>
+          <!-- today -->
+          <div class="cd cd-today" onclick="pickDate(this,'June 15, 2026')">15</div>
+          <!-- upcoming -->
+          <div class="cd" onclick="pickDate(this,'June 16, 2026')">16</div>
+          <div class="cd" onclick="pickDate(this,'June 17, 2026')">17</div>
+          <div class="cd" onclick="pickDate(this,'June 18, 2026')">18</div>
+          <div class="cd" onclick="pickDate(this,'June 19, 2026')">19</div>
+          <div class="cd" onclick="pickDate(this,'June 20, 2026')">20</div>
+          <div class="cd" onclick="pickDate(this,'June 21, 2026')">21</div>
+          <div class="cd" onclick="pickDate(this,'June 22, 2026')">22</div>
+          <div class="cd" onclick="pickDate(this,'June 23, 2026')">23</div>
+          <div class="cd" onclick="pickDate(this,'June 24, 2026')">24</div>
+          <div class="cd" onclick="pickDate(this,'June 25, 2026')">25</div>
+          <div class="cd" onclick="pickDate(this,'June 26, 2026')">26</div>
+          <div class="cd" onclick="pickDate(this,'June 27, 2026')">27</div>
+          <div class="cd" onclick="pickDate(this,'June 28, 2026')">28</div>
+          <div class="cd" onclick="pickDate(this,'June 29, 2026')">29</div>
+          <div class="cd" onclick="pickDate(this,'June 30, 2026')">30</div>
+        </div>
+      </div>
+
+      <!-- Time Slots -->
+      <div>
+        <div class="section-label">Available Times</div>
+        <div class="time-list">
+          <div class="time-slot ts-na"><span>8:00 AM</span><span class="ts-avail">Fully Booked</span></div>
+          <div class="time-slot" onclick="pickTime(this,'9:00 AM')"><span>9:00 AM</span><span class="ts-avail">3 slots left</span></div>
+          <div class="time-slot" onclick="pickTime(this,'10:00 AM')"><span>10:00 AM</span><span class="ts-avail">Available</span></div>
+          <div class="time-slot ts-na"><span>11:00 AM</span><span class="ts-avail">Fully Booked</span></div>
+          <div class="time-slot" onclick="pickTime(this,'1:00 PM')"><span>1:00 PM</span><span class="ts-avail">2 slots left</span></div>
+          <div class="time-slot" onclick="pickTime(this,'2:00 PM')"><span>2:00 PM</span><span class="ts-avail">Available</span></div>
+          <div class="time-slot ts-na"><span>3:00 PM</span><span class="ts-avail">Fully Booked</span></div>
+          <div class="time-slot" onclick="pickTime(this,'4:00 PM')"><span>4:00 PM</span><span class="ts-avail">Last slot!</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="goStep(2,true)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(4,false)">Next: Your Details →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: PERSONAL DETAILS -->
+  <div class="card step-content" id="s4">
+    <div class="card-title">Tell us about yourself</div>
+    <div class="card-sub">We'll use this to confirm your appointment and send you a reminder before your visit.</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name <span class="req">*</span></label>
+        <input type="text" id="f-fname" placeholder="e.g. Maria" />
+        <div class="err-msg" id="e-fname">Please enter your first name.</div>
+      </div>
+      <div class="form-group">
+        <label>Last Name <span class="req">*</span></label>
+        <input type="text" id="f-lname" placeholder="e.g. Santos" />
+        <div class="err-msg" id="e-lname">Please enter your last name.</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email Address <span class="req">*</span></label>
+      <input type="email" id="f-email" placeholder="you@example.com" />
+      <div class="err-msg" id="e-email">Please enter a valid email address.</div>
+    </div>
+    <div class="form-group">
+      <label>Mobile Number <span class="req">*</span></label>
+      <input type="tel" id="f-phone" placeholder="+63 9XX XXX XXXX" />
+      <div class="err-msg" id="e-phone">Please enter your mobile number.</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="f-dob" />
+      </div>
+      <div class="form-group">
+        <label>Is this your first visit? <span class="req">*</span></label>
+        <select id="f-visit">
+          <option value="">Select one</option>
+          <option>Yes, first time</option>
+          <option>No, returning patient</option>
+        </select>
+        <div class="err-msg" id="e-visit">Please select an option.</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Special Notes (optional)</label>
+      <textarea rows="3" id="f-notes" placeholder="Allergies, medical conditions, preferences, or anything we should know before your visit..."></textarea>
+    </div>
+    <div class="consent-row">
+      <input type="checkbox" id="f-consent" />
+      <label for="f-consent">I agree to ZenBook's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>. I consent to receiving appointment reminders via email and SMS.</label>
+    </div>
+    <div class="btn-wrap">
+      <button class="btn btn-back" onclick="goStep(3,true)">← Back</button>
+      <button class="btn btn-primary" onclick="validateAndNext()">Review Booking →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: REVIEW & CONFIRM -->
+  <div class="card step-content" id="s5">
+    <div class="card-title">Review your appointment</div>
+    <div class="card-sub">Everything look good? Hit confirm and we'll lock in your slot.</div>
+
+    <div class="review-grid">
+      <div class="review-box">
+        <div class="rv-label">Service</div>
+        <div class="rv-value accent" id="rv-service">—</div>
+      </div>
+      <div class="review-box">
+        <div class="rv-label">Specialist</div>
+        <div class="rv-value" id="rv-staff">—</div>
+      </div>
+      <div class="review-box">
+        <div class="rv-label">Date</div>
+        <div class="rv-value" id="rv-date">—</div>
+      </div>
+      <div class="review-box">
+        <div class="rv-label">Time</div>
+        <div class="rv-value" id="rv-time">—</div>
+      </div>
+      <div class="review-box">
+        <div class="rv-label">Patient Name</div>
+        <div class="rv-value" id="rv-name">—</div>
+      </div>
+      <div class="review-box">
+        <div class="rv-label">Contact</div>
+        <div class="rv-value" id="rv-contact">—</div>
+      </div>
+    </div>
+
+    <div class="price-total">
+      <div>
+        <div class="pt-label">Total Amount Due</div>
+        <div style="font-size:0.72rem;opacity:0.65;margin-top:3px;">Pay at the clinic · No online payment required</div>
+      </div>
+      <div class="pt-amount" id="rv-price">—</div>
+    </div>
+
+    <button class="btn btn-confirm btn-primary" onclick="confirmBooking()">✓ Confirm My Appointment</button>
+    <div style="text-align:center;margin-top:14px;">
+      <button class="btn btn-back" style="border:none;font-size:0.8rem;" onclick="goStep(4,true)">← Edit My Details</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="card step-content" id="s-success">
+    <div class="success-wrap">
+      <div class="success-anim">🎉</div>
+      <div class="success-title">You're all set!</div>
+      <div class="success-sub">
+        Your appointment has been confirmed.<br>
+        We've sent a confirmation to <strong id="fin-email">your email</strong>.<br>
+        A reminder will be sent 24 hours before your visit.
+      </div>
+      <div class="ref-badge">Booking Ref: <span id="fin-ref">—</span></div>
+
+      <div class="review-grid" style="text-align:left;margin-bottom:28px;">
+        <div class="review-box">
+          <div class="rv-label">Service</div>
+          <div class="rv-value accent" id="fin-service">—</div>
+        </div>
+        <div class="review-box">
+          <div class="rv-label">Specialist</div>
+          <div class="rv-value" id="fin-staff">—</div>
+        </div>
+        <div class="review-box">
+          <div class="rv-label">Date & Time</div>
+          <div class="rv-value" id="fin-dt">—</div>
+        </div>
+        <div class="review-box">
+          <div class="rv-label">Amount Due</div>
+          <div class="rv-value" id="fin-price">—</div>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <button class="btn btn-outline" onclick="showToast('📅 Added to calendar!')">📅 Add to Calendar</button>
+        <button class="btn btn-ghost" onclick="showToast('📤 Link copied to clipboard!')">📤 Share Booking</button>
+        <button class="btn btn-back" style="border:1.5px solid var(--border);" onclick="resetAll()">Book Another</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /funnel -->
+
+<!-- FAQ -->
+<div class="faq-section">
+  <div class="faq-title">Frequently Asked Questions</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      How early should I arrive for my appointment?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-a">We recommend arriving 5–10 minutes early, especially for first-time patients. This gives our team time to complete your intake form and ensure we start on time.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Can I reschedule or cancel my booking?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-a">Yes! You can reschedule or cancel free of charge up to 24 hours before your appointment. Just reply to your confirmation email or call us at +63 2 8888 1234.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Do you accept walk-in patients?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-a">Walk-ins are welcome based on availability, but we recommend booking in advance to secure your preferred time and specialist — especially on weekends.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What payment methods do you accept?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-a">We accept cash, GCash, Maya, and all major credit/debit cards. Payment is made at the clinic — no online payment is required to book.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Is parking available at your clinic?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-a">Yes, we have a dedicated parking area for patients. Street parking is also available nearby. The clinic is also accessible via MRT and public transportation.</div>
+  </div>
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item"><span class="ti">🔒</span> Secure & Private Booking</div>
+  <div class="trust-item"><span class="ti">📩</span> Instant Email Confirmation</div>
+  <div class="trust-item"><span class="ti">⭐</span> 4.9 / 5 Patient Rating</div>
+  <div class="trust-item"><span class="ti">🕒</span> Free Reschedule · 24hr Notice</div>
+  <div class="trust-item"><span class="ti">🏥</span> DOH Accredited Clinic</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>ZenBook Wellness & Dental Clinic</strong><br>
+  123 Timog Avenue, Quezon City, Metro Manila · Mon–Sat 8AM–7PM<br>
+  +63 2 8888 1234 · hello@zenbook.ph<br><br>
+  <span style="opacity:0.45;font-size:0.72rem;">© 2026 ZenBook. All rights reserved. · This is a portfolio sample design.</span>
+</footer>
+
+<!-- PORTFOLIO BADGE -->
+<div class="portfolio-badge">
+  <strong>💼 Work Sample</strong>
+  Ronnie Camorongan<br>
+  <span class="pb-sub">VA & Social Media Portfolio</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+  // ── STATE ──
+  const bk = { service: '', price: '', staff: 'Any Available Specialist', date: '', time: '' };
+
+  // ── STEP NAVIGATION ──
+  function goStep(n, isBack) {
+    document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.p-step').forEach((el, i) => {
+      el.classList.remove('active','done');
+      if (i < n - 1) el.classList.add('done');
+    });
+    document.getElementById('ps' + n)?.classList.add('active');
+
+    const target = document.getElementById('s' + n);
+    if (target) {
+      target.classList.add('active');
+      target.className = 'card step-content active ' + (isBack ? 'anim-in-back' : 'anim-in');
+      setTimeout(() => { target.classList.remove('anim-in','anim-in-back'); }, 400);
+    }
+
+    // Update progress fill
+    const fill = document.getElementById('prog-fill');
+    const pct = ((n - 1) / 4) * 100;
+    if (fill) fill.style.width = pct + '%';
+
+    if (n === 5) fillReview();
+    document.getElementById('funnel-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── STEP 1: SERVICE ──
+  function selectService(el, name, price, dur) {
+    document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    bk.service = name;
+    bk.price   = price;
+    showToast('✓ ' + name + ' selected');
+  }
+
+  function filterCat(btn, cat) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.service-card').forEach(c => {
+      c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+    });
+  }
+
+  // ── STEP 2: STAFF ──
+  function selectStaff(el, name) {
+    // Clear all
+    document.querySelectorAll('.staff-card').forEach(c => c.classList.remove('selected'));
+    const anyEl = document.getElementById('staff-any');
+    anyEl.classList.remove('selected');
+    anyEl.querySelector('.check-badge').style.display = 'none';
+
+    if (el === null) {
+      anyEl.classList.add('selected');
+      anyEl.querySelector('.check-badge').style.display = 'flex';
+    } else {
+      el.classList.add('selected');
+    }
+    bk.staff = name;
+    showToast('✓ ' + name + ' selected');
+  }
+
+  // ── STEP 3: DATE & TIME ──
+  function pickDate(el, label) {
+    document.querySelectorAll('.cd').forEach(d => d.classList.remove('cd-sel'));
+    el.classList.add('cd-sel');
+    bk.date = label;
+    showToast('📅 ' + label + ' selected');
+  }
+
+  function pickTime(el, time) {
+    document.querySelectorAll('.time-slot:not(.ts-na)').forEach(t => t.classList.remove('ts-sel'));
+    el.classList.add('ts-sel');
+    bk.time = time;
+    showToast('⏱ ' + time + ' selected');
+  }
+
+  // ── STEP 4: VALIDATION ──
+  function validateAndNext() {
+    let ok = true;
+    const checks = [
+      { id: 'f-fname', eid: 'e-fname', test: v => v.trim().length > 0 },
+      { id: 'f-lname', eid: 'e-lname', test: v => v.trim().length > 0 },
+      { id: 'f-email', eid: 'e-email', test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'f-phone', eid: 'e-phone', test: v => v.trim().length > 6 },
+      { id: 'f-visit', eid: 'e-visit', test: v => v !== '' },
+    ];
+    checks.forEach(({ id, eid, test }) => {
+      const inp = document.getElementById(id);
+      const err = document.getElementById(eid);
+      if (!test(inp.value)) {
+        inp.classList.add('err');
+        err.classList.add('show');
+        ok = false;
+      } else {
+        inp.classList.remove('err');
+        err.classList.remove('show');
+      }
+    });
+    if (!document.getElementById('f-consent').checked) {
+      showToast('⚠️ Please accept the terms to continue.'); ok = false;
+    }
+    if (ok) goStep(5, false);
+  }
+
+  // ── STEP 5: REVIEW ──
+  function fillReview() {
+    const fname = document.getElementById('f-fname').value;
+    const lname = document.getElementById('f-lname').value;
+    const email = document.getElementById('f-email').value;
+    const phone = document.getElementById('f-phone').value;
+    document.getElementById('rv-service').textContent = bk.service || '—';
+    document.getElementById('rv-staff').textContent   = bk.staff   || '—';
+    document.getElementById('rv-date').textContent    = bk.date    || '—';
+    document.getElementById('rv-time').textContent    = bk.time    || '—';
+    document.getElementById('rv-name').textContent    = (fname + ' ' + lname).trim() || '—';
+    document.getElementById('rv-contact').textContent = email || phone || '—';
+    document.getElementById('rv-price').textContent   = bk.price   || '—';
+  }
+
+  // ── CONFIRM ──
+  function confirmBooking() {
+    const ref = 'ZB-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const email = document.getElementById('f-email').value;
+    document.getElementById('fin-email').textContent   = email || 'your email';
+    document.getElementById('fin-ref').textContent     = ref;
+    document.getElementById('fin-service').textContent = bk.service || '—';
+    document.getElementById('fin-staff').textContent   = bk.staff   || '—';
+    document.getElementById('fin-dt').textContent      = (bk.date + ' · ' + bk.time) || '—';
+    document.getElementById('fin-price').textContent   = bk.price   || '—';
+
+    document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.p-step').forEach(el => el.classList.add('done'));
+    document.getElementById('prog-fill').style.width = '100%';
+
+    const suc = document.getElementById('s-success');
+    suc.classList.add('active','anim-in');
+    document.getElementById('funnel-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('🎉 Booking confirmed! Ref: ' + ref);
+  }
+
+  // ── RESET ──
+  function resetAll() {
+    Object.assign(bk, { service:'', price:'', staff:'Any Available Specialist', date:'', time:'' });
+    document.querySelectorAll('.service-card,.staff-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('staff-any').classList.add('selected');
+    document.getElementById('staff-any').querySelector('.check-badge').style.display = 'flex';
+    document.querySelectorAll('.cd').forEach(d => d.classList.remove('cd-sel'));
+    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('ts-sel'));
+    ['f-fname','f-lname','f-email','f-phone','f-dob','f-notes'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('f-visit').value = '';
+    document.getElementById('f-consent').checked = false;
+    goStep(1, true);
+  }
+
+  // ── FAQ ──
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('open');
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── SCROLL TO FUNNEL ──
+  function scrollToFunnel() {
+    document.getElementById('funnel-top')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── PROMO COUNTDOWN ──
+  let secs = 2 * 3600 + 59 * 60;
+  function tick() {
+    secs--;
+    if (secs < 0) secs = 0;
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    const pad = n => String(n).padStart(2, '0');
+    const th = document.getElementById('t-h');
+    const tm = document.getElementById('t-m');
+    const ts = document.getElementById('t-s');
+    if (th) th.textContent = pad(h);
+    if (tm) tm.textContent = pad(m);
+    if (ts) ts.textContent = pad(s);
+  }
+  setInterval(tick, 1000);
+
+  // ── LIVE COUNTER FLICKER ──
+  setInterval(() => {
+    const el = document.getElementById('live-count');
+    if (el) el.textContent = Math.floor(Math.random() * 6) + 5;
+  }, 7000);
+</script>
+</body>
+</html>
